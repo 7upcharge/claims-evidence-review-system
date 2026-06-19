@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.deps/
+output.csv
+cache/
+.cache/
+extracted/
+node_modules
+
+# Local Node/NPM binaries
+/node.exe
+/npm
+/npm.cmd
+/npm.ps1
+/npx
+/npx.cmd
+/npx.ps1
+/corepack
+/corepack.cmd
+/nodevars.bat
+/code.zip

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClaimShield - Multi-Modal Forensic Audit Trail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/index.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">🔬</span>
+          <h1>ClaimShield</h1>
+        </div>
+        <p class="subtitle">Evidence Forensic System</p>
+      </div>
+
+      <!-- Settings and Controls -->
+      <div class="sidebar-controls">
+        <div class="control-group">
+          <label for="dataset-select">Dataset Registry</label>
+          <select id="dataset-select">
+            <option value="test" selected>Test Claims (claims.csv)</option>
+            <option value="sample">Sample Labeled (sample_claims.csv)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="search-input">Audit Search</label>
+          <input type="text" id="search-input" placeholder="Search by User ID, text keywords...">
+        </div>
+
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all">All</button>
+          <button class="filter-tab" data-filter="supported">Supported</button>
+          <button class="filter-tab" data-filter="contradicted">Contradicted</button>
+          <button class="filter-tab" data-filter="not_enough_information">Unclear</button>
+        </div>
+      </div>
+
+      <!-- Claims list -->
+      <div class="claims-list-wrapper">
+        <div class="claims-count" id="claims-count">Loading claims...</div>
+        <ul class="claims-list" id="claims-list">
+          <!-- Populated by JS -->
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Main Content Panel -->
+    <main class="main-content">
+      <!-- Welcome screen -->
+      <div class="welcome-screen" id="welcome-screen">
+        <div class="welcome-card">
+          <span class="welcome-icon">🔍</span>
+          <h2>Select a claim from the sidebar to inspect the audit trail</h2>
+          <p>ClaimShield is a trust-and-safety auditing dashboard. Select any claim row to inspect the multi-modal evidence trace, view visual precheck metrics, examine fused rule criteria, and review model escalation decisions.</p>
+        </div>
+      </div>
+
+      <!-- Detailed Claim View -->
+      <div class="claim-details" id="claim-details" style="display: none;">
+        
+        <!-- Header -->
+        <header class="detail-header">
+          <div class="header-left">
+            <div class="claim-meta">
+              <span class="object-badge" id="claim-object">Car</span>
+              <span class="row-badge" id="claim-row-index">Row 2</span>
+            </div>
+            <h2 id="claim-user-id">User ID: user_002</h2>
+          </div>
+          <div class="header-right">
+            <!-- Model Badge -->
+            <div class="model-badge-container" id="model-badge-container">
+              <!-- Rendered dynamically -->
+            </div>
+            <button class="btn btn-primary" id="btn-rerun">
+              <span class="btn-icon">⚡</span> Run Pipeline
+            </button>
+          </div>
+        </header>
+
+        <!-- VERDICT ANCHOR (Huge prominence) -->
+        <div class="verdict-anchor-box" id="verdict-anchor-box">
+          <div class="verdict-title-section">
+            <span class="verdict-label">AUDIT DETERMINATION</span>
+            <div class="verdict-title" id="verdict-badge">SUPPORTED</div>
+          </div>
+          <div class="verdict-meta-section">
+            <div class="meta-row">
+              <span class="meta-lbl">Assessed Severity:</span>
+              <span class="meta-val severity-pill" id="verdict-severity">Medium</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-lbl">Supporting Evidence:</span>
+              <span class="meta-val monospace" id="verdict-supporting-images">img_1</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard layout grid -->
+        <div class="dashboard-grid">
+          
+          <!-- Column Left: Pipeline Trace and Chat Conversation -->
+          <div class="grid-col left-col">
+            
+            <!-- Pipeline Trace Stepper -->
+            <section class="dashboard-card trace-card">
+              <h3>Pipeline Audit Trace</h3>
+              <div class="trace-stepper" id="trace-stepper">
+                
+                <!-- Step 1: Ingestion -->
+                <div class="step-item" id="step-ingestion">
+                  <div class="step-bullet">1</div>
+                  <div class="step-content">
+                    <div class="step-header">Layer 1: Ingestion & CSV Parsed</div>
+                    <div class="step-desc" id="step-ingestion-desc">Loaded claim record and resolved image paths.</div>
+                  </div>
+                </div>
+
+                <!-- Step 2: Claim Understanding -->
+                <div class="step-item" id="step-understanding">
+                  <div class="step-bullet">2</div>
+                  <div class="step-content">
+                    <div class="step-header">Layer 2: Text Claim Understanding</div>
+                    <div class="step-desc" id="step-understanding-desc">Extracting claimed object, part, and issue.</div>
+                  </div>
+                </div>
+
+                <!-- Step 3: Quality checks -->
+                <div class="step-item" id="step-quality">
+                  <div class="step-bullet">3</div>
+                  <div class="step-content">
+                    <div class="step-header">Layer 3: Image Quality & Pre-check</div>
+                    <div class="step-desc" id="step-quality-desc">Running classical resolution & blur filters.</div>
+                  </div>
+                </div>
+
+                <!-- Step 4: Vision -->
+                <div class="step-item" id="step-vision">
+                  <div class="step-bullet">4</div>
+                  <div class="step-content">
+                    <div class="step-header">Layer 4: Vision VLM Inspection</div>
+                    <div class="step-desc" id="step-vision-desc">Inspecting images for parts, issues, and prompt manipulation.</div>
+                  </div>
+                </div>
+
+                <!-- Step 5: Fusion -->
+                <div class="step-item" id="step-fusion">
+                  <div class="step-bullet">5</div>
+                  <div class="step-content">
+                    <div class="step-header">Layer 5: Evidence & Risk Fusion</div>
+                    <div class="step-desc" id="step-fusion-desc">Applying evidence checks and user history risk scores.</div>
+                  </div>
+                </div>
+
+                <!-- Step 6: Decision -->
+                <div class="step-item" id="step-decision">
+                  <div class="step-bullet">6</div>
+                  <div class="step-content">
+                    <div class="step-header">Layer 6: Final Audit Decision</div>
+                    <div class="step-desc" id="step-decision-desc">Formulating claim status and writing image-grounded justification.</div>
+                  </div>
+                </div>
+
+              </div>
+            </section>
+
+            <!-- Claim Conversation Panel with Q&A Chat Tab (Added Feature) -->
+            <section class="dashboard-card communication-card">
+              <div class="card-tabs">
+                <button class="card-tab active" id="tab-transcript" data-tab="transcript">Claim Transcript</button>
+                <button class="card-tab" id="tab-assistant" data-tab="assistant">Ask Claim Assistant 💬</button>
+              </div>
+              
+              <!-- Tab Content 1: Raw Chat Transcript -->
+              <div class="tab-content" id="content-transcript">
+                <div class="chat-container" id="chat-container">
+                  <!-- Chat bubbles populated by JS -->
+                </div>
+              </div>
+              
+              <!-- Tab Content 2: Auditor Chat Assistant Panel -->
+              <div class="tab-content" id="content-assistant" style="display: none;">
+                <div class="assistant-chat-container">
+                  <!-- Suggested questions list -->
+                  <div class="suggested-questions-wrapper">
+                    <span class="suggested-lbl">Suggested Questions:</span>
+                    <div class="suggested-chips" id="suggested-chips">
+                      <!-- Clickable chips populated dynamically based on trace data -->
+                    </div>
+                  </div>
+                  
+                  <!-- Main assistant messaging area -->
+                  <div class="assistant-history" id="assistant-history">
+                    <!-- Welcomes user -->
+                  </div>
+                  
+                  <!-- Input form -->
+                  <form class="assistant-input-form" id="assistant-form">
+                    <input type="text" id="assistant-input" placeholder="Ask a question about this claim's computed data..." autocomplete="off">
+                    <button type="submit" class="btn btn-primary" id="btn-assistant-send">Ask</button>
+                  </form>
+                </div>
+              </div>
+            </section>
+            
+          </div>
+
+          <!-- Column Right: Requirements, History, Evidence images -->
+          <div class="grid-col right-col">
+            
+            <!-- Evidence Standards & Literal Rule matched -->
+            <section class="dashboard-card standard-card">
+              <h3>Evidence Requirements Verification</h3>
+              
+              <div class="standard-status-box" id="evidence-standard-box">
+                <div class="box-header">
+                  <span class="status-dot"></span>
+                  <strong>Evidence Standard Met:</strong>
+                  <span id="evidence-standard-status">True</span>
+                </div>
+                <p id="evidence-standard-reason" class="text-secondary">Loading...</p>
+              </div>
+
+              <!-- Literal Rule check -->
+              <div class="literal-rule-box">
+                <div class="rule-lbl">MATCHED CONTRACT RULE (evidence_requirements.csv)</div>
+                <div class="rule-id" id="matched-rule-id">REQ_CAR_BODY_PANEL</div>
+                <div class="rule-body" id="matched-rule-text">The claimed car panel or bumper should be visible from an angle where surface marks or deformation can be assessed.</div>
+              </div>
+            </section>
+
+            <!-- Justification prose -->
+            <section class="dashboard-card justification-card">
+              <h3>Decision Justification Summary</h3>
+              <div class="justification-box">
+                <p id="verdict-justification">Loading...</p>
+              </div>
+            </section>
+
+            <!-- Risk Flags & History -->
+            <section class="dashboard-card risk-card">
+              <div class="card-header-row">
+                <h3>Risk & Trust Scorecard</h3>
+                <span class="risk-score-badge" id="risk-score-val">Risk Score: 12</span>
+              </div>
+              <div class="risk-breakdown" id="risk-breakdown" style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem; border-bottom: 1px dashed var(--border-color); padding-bottom: 0.75rem;">
+                <!-- Populated dynamically by JS -->
+              </div>
+              <div class="risk-flags-container" id="risk-flags-list">
+                <!-- Risk pills with detailed sources -->
+              </div>
+            </section>
+
+            <!-- Visual Evidence -->
+            <section class="dashboard-card images-card">
+              <h3>Submitted Visual Evidence</h3>
+              <div class="images-grid" id="images-grid">
+                <!-- Image cards with OpenCV & VLM stats -->
+              </div>
+            </section>
+
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Image Modal lightbox -->
+  <div class="modal" id="image-modal">
+    <span class="modal-close" id="modal-close">&times;</span>
+    <img class="modal-content" id="modal-image">
+    <div id="modal-caption"></div>
+  </div>
+
+  <script src="/index.js"></script>
+</body>
+</html>
