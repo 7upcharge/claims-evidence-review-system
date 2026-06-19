@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.py" },
+    { "source": "/dataset/images/(.*)", "destination": "/dataset/images/$1" },
+    { "source": "/index.css", "destination": "/code/ui/index.css" },
+    { "source": "/index.js", "destination": "/code/ui/index.js" },
+    { "source": "/", "destination": "/code/ui/index.html" }
+  ]
+}
